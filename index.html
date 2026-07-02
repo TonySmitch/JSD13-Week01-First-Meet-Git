@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSD 13 Quiz</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+    .container {
+      width: 700px;
+      max-width: 90vw;
+    }
+
+    /* Join room */
+    .join-box {
+      text-align: center;
+      padding: 40px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+    }
+    .join-box h1 {
+      font-size: 42px;
+      margin-bottom: 5px;
+      color: #e94560;
+    }
+    .join-box .pin {
+      font-size: 48px;
+      font-weight: bold;
+      letter-spacing: 12px;
+      color: #fff;
+      margin: 10px 0 30px;
+    }
+    .join-box input {
+      width: 80%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 30px;
+      font-size: 18px;
+      outline: none;
+      text-align: center;
+    }
+    .avatar-grid {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .avatar-option {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.1);
+      transition: all 0.2s;
+    }
+    .avatar-option:hover { transform: scale(1.1); }
+    .avatar-option.selected { border-color: #e94560; background: rgba(233,69,96,0.3); }
+    .join-box .join-btn, .cont-btn {
+      display: block;
+      margin: 20px auto 0;
+      padding: 14px 60px;
+      border: none;
+      border-radius: 30px;
+      background: #e94560;
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .join-box .join-btn:hover, .cont-btn:hover { background: #d63851; }
+
+    /* Quiz */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: rgba(255,255,255,0.15);
+    }
+    .header .player-name { font-size: 18px; }
+    .score-header { font-size: 24px; font-weight: bold; }
+    .progress { font-size: 18px; opacity: 0.8; }
+    .timer-bar {
+      height: 8px;
+      background: #333;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      background: #e94560;
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+    .question-box {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .food-img {
+      width: 200px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .question-text {
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .option-btn {
+      padding: 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .opt-flag {
+      width: 32px;
+      height: 24px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .option-btn:hover { transform: scale(1.03); }
+    .option-btn:disabled { cursor: default; transform: none; opacity: 0.7; }
+    .option-btn.correct { background: #28a745 !important; }
+    .option-btn.wrong { background: #dc3545 !important; }
+    .option-btn.reveal-correct { background: #28a745 !important; }
+    .red { background: #e94560; }
+    .blue { background: #0f3460; }
+    .yellow { background: #e6a817; }
+    .green { background: #1a936f; }
+    .fb-box {
+      text-align: center;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .fb-box.correct { background: rgba(40,167,69,0.3); }
+    .fb-box.wrong { background: rgba(220,53,69,0.3); }
+
+    /* Leaderboard screen */
+    .lb-screen {
+      text-align: center;
+      padding: 30px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+    }
+    .lb-screen h2 {
+      font-size: 28px;
+      margin-bottom: 5px;
+    }
+    .lb-screen .lb-sub {
+      font-size: 16px;
+      opacity: 0.7;
+      margin-bottom: 20px;
+    }
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+    }
+    .lb-row.me { background: rgba(233,69,96,0.25); border: 1px solid #e94560; }
+    .lb-row .lb-num {
+      width: 28px;
+      font-weight: bold;
+      font-size: 16px;
+      text-align: center;
+    }
+    .lb-row .lb-avatar { font-size: 26px; }
+    .lb-row .lb-name { flex: 1; font-size: 16px; font-weight: bold; text-align: left; }
+    .lb-row .lb-score { font-size: 18px; font-weight: bold; color: #e6a817; }
+    .lb-row .lb-badge {
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 10px;
+      background: #e94560;
+      font-weight: bold;
+    }
+
+    /* Stadium result */
+    .stadium {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .stadium::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #e94560, #e6a817, #1a936f);
+    }
+    .stadium h2 { font-size: 32px; margin-bottom: 20px; }
+    .stadium .trophy-img {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin-bottom: 15px;
+      border: 6px solid #e6a817;
+      box-shadow: 0 0 50px rgba(230,168,23,0.6);
+    }
+    .stadium .champion-label {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #e6a817;
+      margin-bottom: 15px;
+    }
+    .podium {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .podium-item {
+      width: 120px;
+      border-radius: 12px 12px 0 0;
+      padding: 15px 10px;
+      text-align: center;
+    }
+    .podium-item .rank { font-size: 28px; font-weight: bold; }
+    .podium-item .p-avatar { font-size: 30px; display: block; margin: 5px 0; }
+    .podium-item .p-name { font-size: 14px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .podium-item .p-score { font-size: 18px; font-weight: bold; }
+    .podium-1 { height: 160px; background: linear-gradient(180deg, #e6a817, #b8860b); width: 140px; }
+    .podium-1 .rank { color: #fff; }
+    .podium-2 { height: 120px; background: linear-gradient(180deg, #c0c0c0, #a0a0a0); }
+    .podium-3 { height: 90px; background: linear-gradient(180deg, #cd7f32, #a06020); }
+    .podium-highlight { box-shadow: 0 0 20px rgba(230,168,23,0.5); border: 2px solid #e6a817; }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 20px 0 10px;
+    }
+    .stat-item { text-align: center; }
+    .stat-item .stat-value { font-size: 28px; font-weight: bold; color: #e6a817; }
+    .stat-item .stat-label { font-size: 13px; opacity: 0.7; }
+    .restart-btn {
+      padding: 14px 40px;
+      border: none;
+      border-radius: 30px;
+      background: #e94560;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .restart-btn:hover { background: #d63851; }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="My-Object.js"></script>
+  <script>
+    const TIMER_SECONDS = 10;
+    const POINTS_PER_QUESTION = 100;
+    const GAME_PIN = '837246';
+
+    const avatars = ['😎', '🦸', '🧙', '🦊', '🐱', '🐼', '🐸', '🐲', '🦁', '🐯', '🐶', '🐺', '🐻', '🐨', '🐭', '🦄', '🐧', '🐤', '🐝', '🐞', '🦋', '🐙', '🦈', '🐬', '🦜', '🐿️', '🦀'];
+
+    const foodImages = {
+      'Pizza': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop',
+      'Malatang': 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&h=300&fit=crop',
+      'Padthai': 'https://images.unsplash.com/photo-1559314809-0d155014e29e?w=400&h=300&fit=crop',
+      'Burger': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop',
+      'Sushi': 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=400&h=300&fit=crop',
+      'Medovik': 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=300&fit=crop'
+    };
+
+    const countryFlags = {
+      'Italy': 'https://flagcdn.com/w80/it.png',
+      'Italian': 'https://flagcdn.com/w80/it.png',
+      'China': 'https://flagcdn.com/w80/cn.png',
+      'Chinese': 'https://flagcdn.com/w80/cn.png',
+      'Thailand': 'https://flagcdn.com/w80/th.png',
+      'Thai': 'https://flagcdn.com/w80/th.png',
+      'USA': 'https://flagcdn.com/w80/us.png',
+      'American': 'https://flagcdn.com/w80/us.png',
+      'Japan': 'https://flagcdn.com/w80/jp.png',
+      'Japanese': 'https://flagcdn.com/w80/jp.png',
+      'Russia': 'https://flagcdn.com/w80/ru.png',
+      'Russian': 'https://flagcdn.com/w80/ru.png'
+    };
+
+    const trophyImg = 'https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=200&h=200&fit=crop';
+
+    function startConfetti(duration) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const particles = [];
+      const colors = ['#e94560', '#e6a817', '#1a936f', '#0f3460', '#fff', '#28a745'];
+      for (let i = 0; i < 150; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 3 + 2,
+          angle: Math.random() * 360,
+          spin: Math.random() * 10 - 5
+        });
+      }
+      const start = Date.now();
+      function loop() {
+        const elapsed = Date.now() - start;
+        if (elapsed > duration) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speed;
+          p.angle += p.spin;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          if (p.y > canvas.height + 20) { p.y = -20; p.x = Math.random() * canvas.width; }
+        });
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    class KahootQuiz {
+      constructor(data) {
+        this.data = data;
+        this.playerName = '';
+        this.playerAvatar = avatars[0];
+        this.questions = [];
+        this.current = 0;
+        this.score = 0;
+        this.correctCount = 0;
+        this.answered = false;
+        this.timer = null;
+        this.timerValue = TIMER_SECONDS;
+        this.bots = [];
+        this.showJoin();
+      }
+
+      showJoin() {
+        const avatarOptions = avatars.map(a => `
+          <div class="avatar-option ${a === this.playerAvatar ? 'selected' : ''}" data-avatar="${a}" onclick="quiz.selectAvatar('${a}')">
+            ${a}
+          </div>
+        `).join('');
+
+        document.getElementById('app').innerHTML = `
+          <div class="join-box">
+            <h1>JSD 13 Quiz</h1>
+            <div class="pin">${GAME_PIN}</div>
+            <input type="text" id="player-name-input" placeholder="Enter your name" maxlength="20" autofocus>
+            <div class="avatar-grid">${avatarOptions}</div>
+            <button class="join-btn" onclick="quiz.joinRoom()">Join</button>
+          </div>
+        `;
+        document.getElementById('player-name-input').addEventListener('keydown', e => {
+          if (e.key === 'Enter') this.joinRoom();
+        });
+      }
+
+      selectAvatar(avatar) {
+        this.playerAvatar = avatar;
+        document.querySelectorAll('.avatar-option').forEach(el => {
+          el.classList.toggle('selected', el.dataset.avatar === avatar);
+        });
+      }
+
+      joinRoom() {
+        const input = document.getElementById('player-name-input');
+        const name = input.value.trim();
+        if (!name) { input.style.outline = '2px solid #e94560'; return; }
+        input.style.outline = 'none';
+        this.playerName = name;
+        this.questions = this.generateQuestions();
+        this.current = 0;
+        this.score = 0;
+        this.correctCount = 0;
+        this.bots = this.generateBots();
+        this.render();
+      }
+
+      generateBots() {
+        const botAvatars = ['🤖', '👾', '🎃', '👽'].filter(a => a !== this.playerAvatar);
+        return ['Player_02', 'Player_03', 'Player_04', 'Player_05'].map((name, i) => ({
+          name,
+          avatar: botAvatars[i % botAvatars.length],
+          score: 0
+        }));
+      }
+
+      botsAnswer() {
+        this.bots.forEach(bot => {
+          if (Math.random() < 0.45) bot.score += POINTS_PER_QUESTION;
+        });
+      }
+
+      getAllRanked() {
+        const all = [...this.bots, { name: this.playerName, avatar: this.playerAvatar, score: this.score, isMe: true }];
+        all.sort((a, b) => b.score - a.score);
+        return all;
+      }
+
+      generateQuestions() {
+        const fields = ['cuisine', 'origin', 'vegetarian'];
+        return this.data.map(food => {
+          const field = fields[Math.floor(Math.random() * fields.length)];
+          let question, correctAnswer, options;
+
+          if (field === 'vegetarian') {
+            question = `Is ${food.name} vegetarian?`;
+            correctAnswer = food.vegetarian ? 'Yes' : 'No';
+            options = ['Yes', 'No'];
+          } else {
+            const label = field === 'cuisine' ? 'cuisine' : 'origin';
+            question = `What is the ${label} of ${food.name}?`;
+            correctAnswer = food[field];
+            const others = this.data
+              .filter(f => f.id !== food.id)
+              .map(f => f[field])
+              .filter((v, i, a) => a.indexOf(v) === i);
+            const shuffledOthers = others.sort(() => Math.random() - 0.5).slice(0, 3);
+            options = [correctAnswer, ...shuffledOthers].sort(() => Math.random() - 0.5);
+          }
+
+          return { question, correctAnswer, options, foodName: food.name, origin: food.origin };
+        });
+      }
+
+      render() {
+        if (this.current >= this.questions.length) {
+          this.showStadium();
+          return;
+        }
+        this.showQuestion();
+      }
+
+      showQuestion() {
+        const q = this.questions[this.current];
+        this.answered = false;
+        this.timerValue = TIMER_SECONDS;
+        const colorClasses = ['red', 'blue', 'yellow', 'green'];
+        const imgUrl = foodImages[q.foodName] || '';
+
+        let optionsHTML = q.options.map((opt, i) => `
+          <button class="option-btn ${colorClasses[i % 4]}" data-answer="${opt}" onclick="quiz.checkAnswer(this, '${opt}')">
+            ${countryFlags[opt] ? `<img class="opt-flag" src="${countryFlags[opt]}" alt="">` : ''}
+            ${opt}
+          </button>
+        `).join('');
+
+        document.getElementById('app').innerHTML = `
+          <div class="header">
+            <div class="header-left">
+              <div class="header-avatar">${this.playerAvatar}</div>
+              <div class="player-name">${this.playerName}</div>
+            </div>
+            <div class="score-header">${this.score}</div>
+            <div class="progress">${this.current + 1} / ${this.questions.length}</div>
+          </div>
+          <div class="timer-bar">
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+          <div class="question-box">
+            <img class="food-img" src="${imgUrl}" alt="${q.foodName}" onerror="this.style.display='none'">
+            <div class="question-text">${q.question}</div>
+          </div>
+          <div class="options-grid">${optionsHTML}</div>
+        `;
+        this.startTimer();
+      }
+
+      startTimer() {
+        const fill = document.getElementById('timer-fill');
+        this.timer = setInterval(() => {
+          this.timerValue -= 0.1;
+          const pct = Math.max(0, (this.timerValue / TIMER_SECONDS) * 100);
+          fill.style.width = pct + '%';
+          if (this.timerValue <= 0) {
+            clearInterval(this.timer);
+            if (!this.answered) this.timeUp();
+          }
+        }, 100);
+      }
+
+      showLeaderboard() {
+        const ranked = this.getAllRanked();
+        const top5 = ranked.slice(0, 5);
+        const playerRank = ranked.findIndex(p => p.isMe || p.name === this.playerName) + 1;
+
+        const rows = top5.map((p, i) => {
+          const isMe = p.isMe || p.name === this.playerName;
+          return `
+            <div class="lb-row ${isMe ? 'me' : ''}">
+              <div class="lb-num">${i === 0 ? '👑' : '#' + (i + 1)}</div>
+              <span class="lb-avatar">${p.avatar}</span>
+              <div class="lb-name">${p.name} ${isMe ? '<span class="lb-badge">YOU</span>' : ''}</div>
+              <div class="lb-score">${p.score}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('app').innerHTML = `
+          <div class="lb-screen">
+            <h2>Leaderboard</h2>
+            <div class="lb-sub">After question ${this.current} of ${this.questions.length}</div>
+            <div class="lb-list">${rows}</div>
+            <div style="font-size:18px;margin-bottom:15px;opacity:0.8;">
+              You are #${playerRank}
+            </div>
+            <button class="cont-btn" onclick="quiz.nextQuestion()">Continue</button>
+          </div>
+        `;
+      }
+
+      timeUp() {
+        this.answered = true;
+        clearInterval(this.timer);
+        const q = this.questions[this.current];
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(btn => {
+          btn.disabled = true;
+          if (btn.dataset.answer === q.correctAnswer) btn.classList.add('reveal-correct');
+        });
+        this.botsAnswer();
+        setTimeout(() => this.showLeaderboard(), 1200);
+      }
+
+      checkAnswer(btn, answer) {
+        if (this.answered) return;
+        this.answered = true;
+        clearInterval(this.timer);
+        const q = this.questions[this.current];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+        const isCorrect = answer === q.correctAnswer;
+        if (isCorrect) { this.score += POINTS_PER_QUESTION; this.correctCount++; }
+        allBtns.forEach(b => {
+          if (b.dataset.answer === q.correctAnswer) b.classList.add('correct');
+          if (b === btn && !isCorrect) b.classList.add('wrong');
+        });
+        this.botsAnswer();
+        setTimeout(() => this.showLeaderboard(), 1200);
+      }
+
+      nextQuestion() {
+        this.current++;
+        this.render();
+      }
+
+      showStadium() {
+        const total = this.questions.length * POINTS_PER_QUESTION;
+        const pct = Math.round((this.score / total) * 100);
+
+        this.bots.push({ name: this.playerName, avatar: this.playerAvatar, score: this.score });
+        this.bots.sort((a, b) => b.score - a.score);
+
+        const top3 = this.bots.slice(0, 3);
+        const playerRank = this.bots.findIndex(b => b.name === this.playerName) + 1;
+        const isFirst = top3[0].name === this.playerName;
+
+        if (isFirst) startConfetti(4000);
+
+        const podiumHTML = top3.map((b, i) => {
+          const isPlayer = b.name === this.playerName;
+          const nums = { 0: '1', 1: '2', 2: '3' };
+          const cls = `podium-item podium-${nums[i]} ${isPlayer ? 'podium-highlight' : ''}`;
+          return `
+            <div class="${cls}">
+              <div class="rank">#${nums[i]}</div>
+              <span class="p-avatar">${b.avatar}</span>
+              <div class="p-name">${b.name}</div>
+              <div class="p-score">${b.score}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('app').innerHTML = `
+          <div class="stadium">
+            <h2>🏆 Game Over 🏆</h2>
+            ${isFirst ? `
+              <img class="trophy-img" src="${trophyImg}" alt="Champion Cup" onerror="this.style.display='none'">
+              <div class="champion-label">🏆 Winner 🏆</div>
+            ` : `
+              <div style="font-size:60px;margin-bottom:10px;">${playerRank <= 3 ? '🎉' : '💪'}</div>
+              <div class="champion-label">You placed #${playerRank} of ${this.bots.length}</div>
+            `}
+            <div class="stats-row">
+              <div class="stat-item">
+                <div class="stat-value">${this.score}</div>
+                <div class="stat-label">Score</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">${this.correctCount}/${this.questions.length}</div>
+                <div class="stat-label">Correct</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">${pct}%</div>
+                <div class="stat-label">Accuracy</div>
+              </div>
+            </div>
+            <div class="podium">${podiumHTML}</div>
+            <button class="restart-btn" onclick="quiz.restart()">Play Again</button>
+          </div>
+        `;
+      }
+
+      restart() {
+        this.showJoin();
+      }
+    }
+
+    const quiz = new KahootQuiz(foodDatabase);
+  </script>
+</body>
+</html>
